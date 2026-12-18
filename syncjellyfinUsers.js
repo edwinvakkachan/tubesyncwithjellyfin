@@ -4,6 +4,10 @@ import dotenv from "dotenv";
 import { delay } from "./utils/delay.js";
 dotenv.config();
 
+const jellyfinAuthHeaders = () => ({
+  Authorization: `MediaBrowser Token="${process.env.JELLYFIN_API}"`
+});
+
 export async function syncWatchedItems( sourceUserId, targetUserId) {
 
     const sourceResponse = await axios.get(
@@ -16,9 +20,7 @@ export async function syncWatchedItems( sourceUserId, targetUserId) {
           IncludeUserData: true,
           Fields: "ProviderIds,Path,MediaSources"
         },
-        headers: {
-          "X-Emby-Token": process.env.JELLYFIN_API
-        }
+        headers: jellyfinAuthHeaders()
       }
     );
 
@@ -33,9 +35,7 @@ const destinationResponse = await axios.get(
           IncludeUserData: true,
           Fields: "ProviderIds,Path,MediaSources"
         },
-        headers: {
-          "X-Emby-Token": process.env.JELLYFIN_API
-        }
+        headers: jellyfinAuthHeaders()
       }
     );
 
@@ -68,9 +68,7 @@ await axios.post(
   `${process.env.JELLYFIN_URL}/Users/${targetUserId}/PlayedItems/${item.Id}`,
   {},
   {
-    headers: {
-      "X-Emby-Token": process.env.JELLYFIN_API
-    }
+    headers: jellyfinAuthHeaders()
   }
 );
       synced++;
@@ -79,7 +77,7 @@ await axios.post(
     } catch (error) {
       console.error(
         `Failed: ${item.Name}`,
-        error.response?.data || error.message
+        error.message
       );
     }
   }

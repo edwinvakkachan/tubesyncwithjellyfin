@@ -1,14 +1,16 @@
 import axios from "axios";
 import config from "../config/config.js";
 
+const jellyfinAuthHeaders = () => ({
+  Authorization: `MediaBrowser Token="${config.jellyfinApi}"`
+});
+
 export async function getWatchedVideos() {
 
   const res = await axios.get(
     `${config.jellyfinUrl}/Users/${config.jellyfinUserId}/Items`,
     {
-      headers: {
-        "X-Emby-Token": config.jellyfinApi
-      },
+      headers: jellyfinAuthHeaders(),
       params: {
         Recursive: true,
         Filters: "IsPlayed",
@@ -42,9 +44,7 @@ export async function markJellyfinWatched(itemId) {
     `${config.jellyfinUrl}/Users/${config.jellyfinUserId}/PlayedItems/${itemId}`,
     {},
     {
-      headers: {
-        "X-Emby-Token": config.jellyfinApi
-      }
+      headers: jellyfinAuthHeaders()
     }
   );
 }
@@ -54,9 +54,7 @@ export async function getAllJellyfinItems() {
   const res = await axios.get(
     `${config.jellyfinUrl}/Users/${config.jellyfinUserId}/Items`,
     {
-      headers: {
-        "X-Emby-Token": config.jellyfinApi
-      },
+      headers: jellyfinAuthHeaders(),
       params: {
         Recursive: true,
         Fields: "Path"
